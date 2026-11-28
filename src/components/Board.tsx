@@ -18,6 +18,8 @@ interface Props {
   onMove?: (from: string, to: string) => void;
   /** highlight the board as an analysis sandbox */
   exploring?: boolean;
+  /** something to show on top of the board (e.g. the game result) */
+  overlay?: React.ReactNode;
 }
 
 /** Legal destinations per square for chessground, from chess.js. */
@@ -32,7 +34,7 @@ function legalDests(fen: string): Map<Key, Key[]> {
   return dests;
 }
 
-export function Board({ fen, lastMove, orientation, check, shapes, squareClasses, onMove, exploring }: Props) {
+export function Board({ fen, lastMove, orientation, check, shapes, squareClasses, onMove, exploring, overlay }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<Api>();
   const onMoveRef = useRef(onMove);
@@ -85,6 +87,7 @@ export function Board({ fen, lastMove, orientation, check, shapes, squareClasses
   return (
     <div className={`board-wrap ${exploring ? 'exploring' : ''}`}>
       <div ref={el} className="cg-host" />
+      {overlay}
     </div>
   );
 }

@@ -6,9 +6,11 @@ import { useBroadcast, useNow } from './hooks/useBroadcast';
 import { useGameEvals, useLiveAnalysis } from './hooks/useEngine';
 import { useGameSharpness, useLiveSharpness } from './hooks/useSharpness';
 import { useLookahead } from './hooks/useLookahead';
-import { tension as tensionOf } from './lib/sharpness';
+import { isRealDecision, tension as tensionOf, type Sharpness } from './lib/sharpness';
+import { computePressure, type PressureSample } from './lib/pressure';
+import { PressureMeter } from './components/PressureMeter';
 import { SharpnessPanel } from './components/SharpnessPanel';
-import { analyseGame, fmtDuration, formatEval } from './lib/analysis';
+import { analyseGame, formatEval } from './lib/analysis';
 import { getEval, useBgProgress } from './lib/evalStore';
 import { isSoundEnabled, play, setSoundEnabled, soundsForSan } from './lib/sound';
 import { fetchTablebase, type TablebaseResponse } from './lib/lichess';
@@ -27,6 +29,8 @@ import { PositionPanel } from './components/PositionPanel';
 import { OpeningPanel } from './components/OpeningPanel';
 import { GameStory } from './components/GameStory';
 import { Masthead } from './components/Masthead';
+import { GameOverCard } from './components/GameOverCard';
+import { gameEnd, RESULT_TEXT } from './lib/termination';
 import { GlancePanel } from './components/GlancePanel';
 import { IconFirst, IconFlip, IconLast, IconNext, IconPrev } from './components/icons';
 import { MatchPanel } from './components/MatchPanel';
@@ -157,7 +161,20 @@ export default function App() {
   const prevMove = explore ? (lastLine && { to: lastLine.to, capture: lastLine.captured }) : prevPly && { to: prevPly.to, capture: !!prevPly.captured };
   const liveSharp = useLiveSharpness(fen, engine, prevMove);
   const look = useLookahead(fen, engine, engineOn && !terminal);
+
   const decisions = useGameSharpness(game, analysis);
+  // pressure: weighted sharpness of each player's recent decisions, up to and including the one on the board
+  const pressure = useMemo(() => {
+    const score = (s?: Sharpness) => (s ? (isRealDecision(s) ? s.score : 0) : undefined);
+    const samples: PressureSample[] = [];
+    decisions.slice(0, ply).forEach((d) => {
+      const v = score(d.sharp);
+      if (v != null) samples.push({ mover: d.mover, score: v });
+    });
+    const now = score(liveSharp.sharp);
+    if (now != null && !terminal) samples.push({ mover: turn, score: now });
+    return computePressure(samples);
+  }, [decisions, ply, liveSharp.sharp, turn, terminal]);
   const top = engine?.lines[0];
   const curEval: Eval | undefined = top && top.depth >= 10 ? { cp: top.cp, mate: top.mate } : explore ? getEval(fen) : evals[ply];
 
@@ -329,6 +346,7 @@ export default function App() {
 
   const top_ = orientation === 'white' ? 'b' : 'w';
   const bottom_ = orientation === 'white' ? 'w' : 'b';
+  const ended = gameEnd(game);
   const bar = (c: 'w' | 'b') => {
     const p: MatchPlayer | undefined = c === 'w' ? whiteP : blackP;
     const { clock, thinking } = clockFor(c);
@@ -345,6 +363,7 @@ export default function App() {
         movesMade={movesMade(c)}
         captured={captured[opp]}
         materialAdv={c === 'w' ? insights.materialDiff : -insights.materialDiff}
+        result={ended ? (ended.winner ? (ended.winner === c ? '1' : '0') : '½') : undefined}
       />
     );
   };
@@ -400,6 +419,11 @@ export default function App() {
                 squareClasses={squareClasses}
                 onMove={onBoardMove}
                 exploring={!!explore}
+                overlay={ended && !explore && atLatest ? (
+                  <div key={mg?.round.id} className="board-end" style={{ ['--wc' as string]: ended.winner ? colorOf(ended.winner) : 'var(--muted)' }}>
+                    <b className="mono">{RESULT_TEXT[ended.result]}</b> {ended.winner ? `${names[ended.winner]} wins` : 'Draw'} · {ended.short}
+                  </div>
+                ) : null}
               />
             </div>
             {bar(bottom_)}
@@ -445,6 +469,7 @@ export default function App() {
               look={look}
               names={names}
               fen={fen}
+              pressure={<PressureMeter pressure={pressure} names={names} colorOf={colorOf} />}
             />
             <GlancePanel
               game={game}
@@ -468,11 +493,15 @@ export default function App() {
               />
             )}
             <MoveList plies={plies} current={ply} onSelect={goto} analysis={analysis} colorOf={colorOf} />
-            {game.result !== '*' && (
-              <div className="result-line">
-                Result <b className="mono">{game.result.replace('1/2-1/2', '½–½')}</b>
-                <span className="muted"> · {Math.ceil(plies.length / 2)} moves · {fmtDuration(plies.reduce((s, p) => s + (p.spent ?? 0), 0))} of thinking</span>
-              </div>
+            {ended && (
+              <GameOverCard
+                end={ended!}
+                names={names}
+                colorOf={colorOf}
+                thinking={plies.reduce((s, p) => s + (p.spent ?? 0), 0)}
+                atEnd={!explore && atLatest}
+                onShow={() => goto(latest)}
+              />
             )}
             <div className="moves-foot">
               <div className="mini-label"><span>Winning chances</span><span className="mono">{formatEval(curEval)}</span></div>

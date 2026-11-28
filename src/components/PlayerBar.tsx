@@ -25,12 +25,14 @@ interface Props {
   movesMade: number;
   captured: string[];
   materialAdv: number;
+  /** final score of this player when the game is over */
+  result?: '1' | '0' | '½';
 }
 
 /** One player row above/below the board: identity, captured material, clock and time-control pressure. */
 export function PlayerBar(p: Props) {
   const color = p.player ? `var(--p${p.player.slot + 1})` : 'var(--faint)';
-  const toControl = p.movesMade < MATCH.tc.controlMove ? MATCH.tc.controlMove - p.movesMade : 0;
+  const toControl = !p.result && p.movesMade < MATCH.tc.controlMove ? MATCH.tc.controlMove - p.movesMade : 0;
   const perMove = toControl && p.clock != null ? p.clock / toControl : undefined;
   const pressure = perMove != null && perMove < 120;
   const low = p.clock != null && p.clock < 5 * 60;
@@ -52,6 +54,7 @@ export function PlayerBar(p: Props) {
           )}
         </div>
       </div>
+      {p.result && <span className={`prow-result ${p.result === '1' ? 'win' : p.result === '0' ? 'loss' : 'draw'}`} title={p.result === '1' ? 'Won' : p.result === '0' ? 'Lost' : 'Draw'}>{p.result}</span>}
       <div className="clock-box">
         <div className="clock-note">
           {p.running && p.thinking != null && <span>thinking <b>{fmtDuration(p.thinking)}</b></span>}

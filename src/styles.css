@@ -490,9 +490,78 @@ table.games td.open { white-space: normal; min-width: 200px; color: var(--muted)
 .analysis-col .gl-row { padding: 4px 0; }
 .analysis-col .practical { margin-bottom: 4px !important; }
 /* short windows: keep everything on the first screen – drop the 5th candidate, tighten a little more */
-@media (max-height: 820px) {
+@media (max-height: 860px) {
   .analysis-col .sec { padding: 10px 16px; }
   .analysis-col .cand:nth-child(n + 5) { display: none; }
   .analysis-col .gl-row { padding: 3px 0; }
   .analysis-col .pv { padding: 1px 6px; }
+  .analysis-col .sh-foot { display: none; } /* captures/checks/loose pieces: least important line */
+  .analysis-col .sh-pressure { margin-top: 8px; }
 }
+
+/* ---------------------------------------------------------------- pressure meter */
+.pressure { margin-bottom: 10px; }
+.pm-row { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 6px; align-items: center; }
+.pm-side { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: help; }
+.pm-side.b { flex-direction: row-reverse; }
+.pm-track { flex: 1; height: 6px; border-radius: 3px; background: var(--panel-3); overflow: hidden; }
+.pm-side.w .pm-track { transform: scaleX(-1); } /* both bars grow outward from the centre */
+.pm-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+.pm-mid { width: 2px; height: 12px; border-radius: 1px; background: var(--line-strong); }
+.pm-val { font-size: 12px; min-width: 30px; color: var(--text); }
+.pm-side.b .pm-val { text-align: right; }
+.pm-trend { color: var(--muted); margin-left: 2px; font-size: 11px; }
+.pm-names { display: flex; justify-content: space-between; margin-top: 3px; }
+.pm-verdict { color: var(--muted); }
+.pm-verdict.hot { color: var(--text); }
+
+/* pressure meter inside the sharpness section */
+.sh-pressure { margin-top: 10px; }
+.sh-pressure .pressure { margin-bottom: 0; }
+.pm-name { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+/* very short windows: a few more pixels */
+@media (max-height: 780px) {
+  .analysis-col .sec { padding: 8px 16px; }
+  .analysis-col .sec-head { margin-bottom: 6px; }
+  .analysis-col .big-num { font-size: 30px; }
+  .analysis-col .gl-row { padding: 2px 0; }
+  .analysis-col .next-dec { margin-top: 6px; padding: 6px 10px; }
+  .analysis-col .sh-pressure { margin-top: 6px; }
+}
+
+/* ---------------------------------------------------------------- game over */
+.go-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; cursor: pointer;
+  padding: 12px 16px; background: color-mix(in srgb, var(--wc) 12%, var(--panel)); border-bottom: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--wc); border-radius: var(--radius) var(--radius) 0 0;
+}
+.go-card:disabled { cursor: default; }
+.go-card:not(:disabled):hover { background: color-mix(in srgb, var(--wc) 18%, var(--panel)); }
+.go-result { font-family: var(--serif); font-size: 34px; line-height: 1; letter-spacing: 0.01em; white-space: nowrap; }
+.go-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.go-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; }
+.go-reason { font-weight: 400; color: var(--muted); }
+.go-sub { font-size: 11.5px; color: var(--faint); }
+
+.board-wrap { position: relative; }
+.board-end {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 5; pointer-events: none; white-space: nowrap;
+  background: rgba(13, 14, 13, 0.84); color: #f1f1ec; font-size: 13px; padding: 7px 14px 7px 12px; border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 0 0 1.5px var(--wc); backdrop-filter: blur(4px);
+  /* an announcement: shown when the final position is reached, then gets out of the way */
+  animation: board-end 6s ease forwards;
+}
+@keyframes board-end {
+  0% { opacity: 0; transform: translate(-50%, -6px); }
+  6% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.board-end b { font-weight: 600; margin-right: 4px; }
+
+.prow-result { font-family: var(--serif); font-size: 26px; line-height: 1; min-width: 22px; text-align: center; color: var(--muted); }
+.prow-result.win { color: var(--text); }
+.prow-result.loss { color: var(--faint); }
+
+.mast-result { font-weight: 500; color: var(--text); background: var(--panel-3); border-radius: 999px; padding: 1px 9px; font-size: 12.5px; }
+.mast-result .mono { font-size: 12px; }

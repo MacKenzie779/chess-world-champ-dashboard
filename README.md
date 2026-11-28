@@ -29,6 +29,14 @@ npm run build      # static build in dist/ (any static host works)
   arriving while you look elsewhere.
   Toggle with the speaker icon in the header
 
+**Game result**
+- Finished games show the result and how they ended: a result card in the moves column (click it to jump to the
+  final position), 1 / 0 / ½ next to each player's clock, the result in the header, and a short announcement on the
+  board when the final position is reached
+- The reason comes from the PGN's Termination tag when present; otherwise it is worked out from the final position:
+  checkmate, stalemate, insufficient material, 50-move rule, threefold repetition, draw agreed (after a repetition),
+  loss on time (loser's clock at zero) or resignation; guesses are marked as inferred
+
 **Engine**
 - Stockfish 19 multi-PV (3 lines, depth 24), win/draw/loss probabilities, plus the Lichess "human" winning-chances model
 - The broadcast's own `[%eval]` shown alongside
@@ -43,6 +51,9 @@ npm run build      # static build in dist/ (any static host works)
   marker; "trap" flags a candidate whose natural reply (recapturing on the square the piece moved to) loses ≥ 15%
   winning chances, with the refutation; "Next decision" walks 4 moves down the main line and names the first sharp
   decision, who faces it and what holds (e.g. "Sindarov after 24.Bxd5+: only Kf8 holds. Trap: 24…Qxd5?? 25.Qe8#")
+- Pressure meter (moves column): per player, an exponentially weighted average (weights 1, 0.7, 0.49, …) of the
+  sharpness of their last 6 decisions, including the one on the board now; obvious recaptures and forced moves count
+  as 0. Shows who has had the harder problems to solve lately, with a rising/easing arrow
 - Timeline of every decision in the game, with only-move moments marked found ✓ / missed ✗, per-player
   "only moves found" and the sharpest moments. Obvious recaptures and forced moves are shown faded and not counted.
 

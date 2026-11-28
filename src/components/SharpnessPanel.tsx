@@ -15,6 +15,8 @@ interface Props {
   names: { w: string; b: string };
   /** position on the board (for move numbers in the look-ahead) */
   fen: string;
+  /** the pressure meter, shown under the look-ahead */
+  pressure?: React.ReactNode;
 }
 
 const SETS_PROBLEM = 40;
@@ -46,7 +48,7 @@ function Gauge({ score }: { score: number }) {
   );
 }
 
-export function SharpnessPanel({ sharp, depth, source, moverName, tension, loose, kingZoneAttacks, engineOn, gameOver, look, names, fen }: Props) {
+export function SharpnessPanel({ sharp, depth, source, moverName, tension, loose, kingZoneAttacks, engineOn, gameOver, look, names, fen, pressure }: Props) {
   const opponent = fen.split(' ')[1] === 'w' ? names.b : names.w;
   if (gameOver) return null;
   const maxLoss = Math.max(15, ...(sharp?.candidates.map((c) => Math.min(c.loss, 60)) ?? [0]));
@@ -135,6 +137,8 @@ export function SharpnessPanel({ sharp, depth, source, moverName, tension, loose
           )}
         </>
       )}
+
+      {pressure && <div className="sh-pressure">{pressure}</div>}
 
       <div className="sh-foot">
         <span><b>{tension.captures}</b> captures</span>

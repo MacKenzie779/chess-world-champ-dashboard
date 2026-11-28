@@ -3,6 +3,7 @@ import { fmtDuration } from '../lib/analysis';
 import type { MatchGame, MatchPlayer, MatchScore } from '../lib/match';
 import { pointsFor } from '../lib/match';
 import { IconExternal, IconMoon, IconMute, IconSound, IconSun } from './icons';
+import { gameEnd, RESULT_TEXT } from '../lib/termination';
 
 const fmtScore = (n: number) => (n % 1 ? `${Math.floor(n) || ''}½` : String(n));
 
@@ -42,6 +43,7 @@ export function Masthead(p: Props) {
   const g = p.current;
   const opening = g?.game?.headers.Opening && g.game.headers.Opening !== '?' ? g.game.headers.Opening.split(':')[0] : undefined;
   const winner = p.players.find((x) => x.key === p.score.winner);
+  const ended = gameEnd(g?.game);
 
   const side = (pl: MatchPlayer | undefined, right: boolean) =>
     pl && (
@@ -59,7 +61,7 @@ export function Masthead(p: Props) {
       <div className="mast-left">
         <div className="mast-event">{p.eventName}{p.location ? ` · ${p.location}` : ''}</div>
         <div className="mast-game">
-          {g ? <>Game {g.index}{opening ? <span className="muted" style={{ fontWeight: 400 }}>{opening}</span> : null}</> : null}
+          {g ? <>Game {g.index}{ended ? <span className="mast-result"><span className="mono">{RESULT_TEXT[ended.result]}</span> {ended.short}</span> : null}{opening ? <span className="muted" style={{ fontWeight: 400 }}>{opening}</span> : null}</> : null}
           {winner ? <span className="badge">{winner.short} wins the match</span>
             : liveGame && liveGame !== g ? <button className="badge live" style={{ border: 0, cursor: 'pointer' }} onClick={() => p.onSelect(liveGame.round.id)}><span className="dot-live" />Game {liveGame.index} is live</button>
             : !g?.live && next ? <span className="muted" style={{ fontWeight: 400 }}>· next game in <span className="mono">{countdown((next.round.startsAt ?? 0) - p.now)}</span></span>
