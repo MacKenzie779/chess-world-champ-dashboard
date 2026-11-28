@@ -1,0 +1,70 @@
+# WCC Live Dashboard
+
+A live dashboard for following the **FIDE World Chess Championship 2026** (Gukesh vs Sindarov, Geneva).
+Everything runs in the browser: live data comes from the public Lichess broadcast API, and analysis comes
+from Stockfish 19 (WASM) running locally.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static build in dist/ (any static host works)
+```
+
+## What you get
+
+**Live game**
+- Board (Lichess chessground) with eval bar, last move, check highlight, flip (`F`)
+- Ticking clocks with the live think time, "moves to move 40" and time-per-move needed (⚠ = time trouble)
+- Captured pieces and material balance
+- Board overlays: engine top-3 arrows, threats (loose / under-attacked pieces), square-control heat map
+
+**Your own analysis**
+- Move pieces on the board (drag or click) from any game position to branch into your own line. Engine, sharpness,
+  at-a-glance, draw outlook and the opening explorer all follow it; the live game keeps updating in the background
+- Click an engine line to play it out on the board; ←/→ step through your line, Esc returns to the game
+- Right-click and drag to draw your own arrows and circles (right-click a square to mark it)
+- Board sounds in the dry style of Lichess' "Standard" set (synthesised, no audio files): a "tuk" for moves, a sharper,
+  louder snap for captures, "tuk-tuk" for castling, a firm mid-register "knock-knock" on check, a low final-sounding close on checkmate, a rising blip on promotion
+  (check/promotion are layered on the move or capture sound), and a soft two-note bloop for game end or a live move
+  arriving while you look elsewhere.
+  Toggle with the speaker icon in the header
+
+**Engine**
+- Stockfish 19 multi-PV (3 lines, depth 24), win/draw/loss probabilities, plus the Lichess "human" winning-chances model
+- The broadcast's own `[%eval]` shown alongside
+- A background engine fills in evals for every move, so the graph and accuracy work during the live game (cached in localStorage)
+
+**Sharpness: how much it matters to find the right move**
+- Live score 0–100 = expected winning chances lost by playing the 2nd/3rd-best move instead of the best
+  (Stockfish searches 5 candidates; 60/40 weighting; 5% → 34, 10% → 57, 20% → 81)
+- Levels: calm < 20 ≤ moderate < 40 ≤ sharp < 65 ≤ razor-sharp. **Only move** = the next-best move already loses ≥ 10%
+- Candidate list with each move's cost, number of playable moves (within 3%), forcing options, loose pieces, king pressure
+- Timeline of every decision in the game, with only-move moments marked found ✓ / missed ✗, per-player
+  "only moves found" and the sharpest moments. Obvious recaptures and forced moves are shown faded and not counted.
+
+**Draw watch**
+- Engine draw probability, repetition counter (x/3), 50-move-rule counter, insufficient material
+- Drawish signals: opposite-coloured bishops, symmetrical pawns, pawns on one wing, queens off, few pieces, balanced eval
+- Syzygy tablebase verdict when ≤ 7 pieces remain (incl. cursed wins / blessed losses)
+
+**Understanding the game**
+- Position profile: mobility, centre control, territory, king-zone attacks, pawn shield, pawn islands / passed / isolated / doubled, loose pieces, imbalances, game phase
+- Opening & preparation: where the game left master theory (novelty vs the Lichess masters DB), master stats for the current position, each player's first long think and fast prep streak
+- Move list with time spent per move and ?! / ? / ?? markers
+- Game summary: accuracy, ACPL, error counts, turning points, longest thinks
+- Charts: winning chances over the game, clock times, time spent per move, material balance
+
+**Match**
+- Scoreboard with tug-of-war bar, live indicator / countdown to the next game, game tabs
+- Match progression chart, Monte-Carlo match forecast (Elo + white bonus + draw rate, steered by the live game's engine outlook), points needed
+- Match stats (draws, decisive games, average length, white's score, average accuracy, longest thinks) and a full games table
+
+## Configuration
+
+`src/config.ts` holds the broadcast id, time control and model parameters. Any other Lichess match broadcast can be
+opened with `?tour=<broadcastId>`.
+
+## Notes
+- Accuracy and the ?!/?/?? thresholds follow Lichess' win-probability approach (5 / 10 / 15 % win-chance loss).
+- The match forecast is a simple statistical model, not a prediction market.
+- Lichess rate-limits its API. The app polls the live round every 3.5 s and backs off on HTTP 429.
