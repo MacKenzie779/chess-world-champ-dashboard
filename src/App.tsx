@@ -5,6 +5,7 @@ import { Chess } from 'chess.js';
 import { useBroadcast, useNow } from './hooks/useBroadcast';
 import { useGameEvals, useLiveAnalysis } from './hooks/useEngine';
 import { useGameSharpness, useLiveSharpness } from './hooks/useSharpness';
+import { useLookahead } from './hooks/useLookahead';
 import { tension as tensionOf } from './lib/sharpness';
 import { SharpnessPanel } from './components/SharpnessPanel';
 import { analyseGame, fmtDuration, formatEval } from './lib/analysis';
@@ -155,6 +156,7 @@ export default function App() {
   const lastLine = explore && explore.cursor > 0 ? explore.line[explore.cursor - 1] : undefined;
   const prevMove = explore ? (lastLine && { to: lastLine.to, capture: lastLine.captured }) : prevPly && { to: prevPly.to, capture: !!prevPly.captured };
   const liveSharp = useLiveSharpness(fen, engine, prevMove);
+  const look = useLookahead(fen, engine, engineOn && !terminal);
   const decisions = useGameSharpness(game, analysis);
   const top = engine?.lines[0];
   const curEval: Eval | undefined = top && top.depth >= 10 ? { cp: top.cp, mate: top.mate } : explore ? getEval(fen) : evals[ply];
@@ -440,6 +442,9 @@ export default function App() {
               kingZoneAttacks={insights[turn].king.zoneAttacks}
               engineOn={engineOn}
               gameOver={!!terminal}
+              look={look}
+              names={names}
+              fen={fen}
             />
             <GlancePanel
               game={game}

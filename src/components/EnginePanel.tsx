@@ -73,7 +73,7 @@ export function EnginePanel({ fen, result, enabled, onToggle, broadcastEval, gam
             </div>
           </div>
           {win != null && (
-            <div className="small muted" style={{ marginBottom: 8 }} title="Lichess win-probability model fitted on human games – more realistic for practical chances than engine WDL">
+            <div className="small muted practical" style={{ marginBottom: 8 }} title="Lichess win-probability model fitted on human games – more realistic for practical chances than engine WDL">
               Practical chances <span className="mono" style={{ color: 'var(--text)' }}>{win.toFixed(0)}–{(100 - win).toFixed(0)}</span>
               {broadcastEval && <> · broadcast eval <span className="mono">{formatEval(broadcastEval)}</span></>}
             </div>

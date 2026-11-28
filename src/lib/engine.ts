@@ -28,6 +28,8 @@ interface Job {
   fen: string;
   depth: number;
   multiPv: number;
+  /** restrict the search to these moves (UCI `searchmoves`) */
+  searchMoves?: string[];
   onUpdate?: (r: EngineResult) => void;
   resolve: (r: EngineResult) => void;
   reject: (e: unknown) => void;
@@ -75,12 +77,13 @@ export class Engine {
   }
 
   /** Analyse a position. Any in-flight analysis is stopped (its promise resolves with done=false). */
-  analyse(fen: string, opts: { depth: number; multiPv?: number; onUpdate?: (r: EngineResult) => void }): Promise<EngineResult> {
+  analyse(fen: string, opts: { depth: number; multiPv?: number; searchMoves?: string[]; onUpdate?: (r: EngineResult) => void }): Promise<EngineResult> {
     return new Promise((resolve, reject) => {
       const job: Job = {
         fen,
         depth: opts.depth,
         multiPv: opts.multiPv ?? 1,
+        searchMoves: opts.searchMoves,
         onUpdate: opts.onUpdate,
         resolve,
         reject,
@@ -117,7 +120,7 @@ export class Engine {
       this.lastMultiPv = job.multiPv;
     }
     this.send(`position fen ${job.fen}`);
-    this.send(`go depth ${job.depth}`);
+    this.send(`go depth ${job.depth}${job.searchMoves?.length ? ` searchmoves ${job.searchMoves.join(' ')}` : ''}`);
   }
 
   private onInfo(line: string) {

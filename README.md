@@ -39,6 +39,10 @@ npm run build      # static build in dist/ (any static host works)
   (Stockfish searches 5 candidates; 60/40 weighting; 5% → 34, 10% → 57, 20% → 81)
 - Levels: calm < 20 ≤ moderate < 40 ≤ sharp < 65 ≤ razor-sharp. **Only move** = the next-best move already loses ≥ 10%
 - Candidate list with each move's cost, number of playable moves (within 3%), forcing options, loose pieces, king pressure
+- Look-ahead (separate background engine, depth 14): candidates that set the opponent a sharp problem get a "↯ score"
+  marker; "trap" flags a candidate whose natural reply (recapturing on the square the piece moved to) loses ≥ 15%
+  winning chances, with the refutation; "Next decision" walks 4 moves down the main line and names the first sharp
+  decision, who faces it and what holds (e.g. "Sindarov after 24.Bxd5+: only Kf8 holds. Trap: 24…Qxd5?? 25.Qe8#")
 - Timeline of every decision in the game, with only-move moments marked found ✓ / missed ✗, per-player
   "only moves found" and the sharpest moments. Obvious recaptures and forced moves are shown faded and not counted.
 
