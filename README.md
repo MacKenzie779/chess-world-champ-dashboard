@@ -106,6 +106,13 @@ chess.example.com {
 To expose the container directly instead, change the port mapping to `"80:8080"`. To update after a `git pull`,
 run `docker compose up -d --build` again.
 
+On an Ubuntu host that already runs nginx and certbot, `deploy/install.sh` does everything: builds and starts the
+container, obtains a Let's Encrypt certificate and installs an nginx site with HTTPS (re-run it to update):
+
+```bash
+sudo deploy/install.sh chess.example.com
+```
+
 ## License and credits
 
 This project is licensed under the **GNU General Public License v3.0 or later** (see `LICENSE`). If you serve it

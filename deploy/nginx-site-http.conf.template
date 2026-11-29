@@ -1,0 +1,11 @@
+# WCC Live Dashboard – temporary HTTP-only site, used once to obtain the Let's Encrypt certificate
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __DOMAIN__;
+
+    location / {
+        proxy_pass http://127.0.0.1:__PORT__;
+        proxy_set_header Host $host;
+    }
+}
