@@ -54,6 +54,12 @@ npm run build      # static build in dist/ (any static host works)
 - Pressure meter (moves column): per player, an exponentially weighted average (weights 1, 0.7, 0.49, …) of the
   sharpness of their last 6 decisions, including the one on the board now; obvious recaptures and forced moves count
   as 0. Shows who has had the harder problems to solve lately, with a rising/easing arrow
+- Excitement (moves column): the game's average decision sharpness (forced moves and obvious recaptures count as 0)
+  next to every other game of the match, one bar per game, measured at the same point (first N moves) or over whole
+  games once a finished game is at its final position; rank ("2nd sharpest of 5"), sharp moments (40+) and peak
+  pressure per game on hover. Every game is scored from its top two engine moves so the games are comparable; the
+  other games are analysed in the background (lowest priority, only while the tab is visible) and cached. The match
+  table has the whole-game figure too
 - Timeline of every decision in the game, with only-move moments marked found ✓ / missed ✗, per-player
   "only moves found" and the sharpest moments. Obvious recaptures and forced moves are shown faded and not counted.
 

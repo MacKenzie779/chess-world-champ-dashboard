@@ -4,6 +4,7 @@ import { analyseGame, fmtDuration, type GameAnalysis } from '../lib/analysis';
 import { getEval, useEvalVersion } from '../lib/evalStore';
 import { forecastMatch, type GameProbs, type MatchGame, type MatchPlayer, type MatchScore } from '../lib/match';
 import { MatchChart } from './charts';
+import { gameExcitement, SHARP_MOMENT } from '../lib/excitement';
 
 interface Props {
   players: MatchPlayer[];
@@ -28,6 +29,10 @@ export function MatchPanel({ players, games, score, selected, onSelect, liveProb
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [games, v]);
+
+  const excite = useMemo(() => games.map((g) => (g.game?.plies.length ? gameExcitement(g.game) : undefined)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [games, v]);
 
   // forecast is randomised – recompute only when its inputs change meaningfully
   const liveKey = liveProbs ? `${liveProbs.gameIndex}:${liveProbs.probs.w.toFixed(2)}:${liveProbs.probs.d.toFixed(2)}` : '';
@@ -155,7 +160,7 @@ export function MatchPanel({ players, games, score, selected, onSelect, liveProb
           <table className="games">
             <thead>
               <tr>
-                <th>#</th><th>Date</th><th>White</th><th>Black</th><th>Result</th><th>Opening</th><th>Moves</th><th>Accuracy W / B</th><th>Errors W / B</th><th>Score after</th>
+                <th>#</th><th>Date</th><th>White</th><th>Black</th><th>Result</th><th>Opening</th><th>Moves</th><th>Accuracy W / B</th><th>Errors W / B</th><th title={`Average sharpness of the decisions over the whole game · sharp moments (${SHARP_MOMENT}+)`}>Excitement</th><th>Score after</th>
               </tr>
             </thead>
             <tbody>
@@ -176,6 +181,7 @@ export function MatchPanel({ players, games, score, selected, onSelect, liveProb
                     <td>{g.game?.plies.length ? Math.ceil(g.game.plies.length / 2) : ''}</td>
                     <td>{a && a.coverage > 0.9 ? `${a.accuracy.w?.toFixed(0) ?? '–'} / ${a.accuracy.b?.toFixed(0) ?? '–'}` : a ? <span className="faint">analysing…</span> : ''}</td>
                     <td>{a && a.coverage > 0.9 ? `${errs('w')} / ${errs('b')}` : ''}</td>
+                    <td>{excite[i]?.ready ? <>{Math.round(excite[i]!.index ?? 0)} <span className="faint">· {excite[i]!.sharpMoments} sharp</span></> : excite[i] ? <span className="faint">analysing…</span> : ''}</td>
                     <td className="muted">{prog ? players.map((p) => prog.scores[p.key]).join(' – ') : ''}</td>
                   </tr>
                 );

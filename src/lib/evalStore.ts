@@ -101,6 +101,10 @@ export function useEvalVersion(): number {
 
 let bg: Engine | null = null;
 let queue: string[] = [];
+/** lowest priority: positions of the other games (for the match-wide excitement comparison), only while the tab is visible */
+let idleQueue: string[] = [];
+const idleListeners = new Set<() => void>();
+let idlePending = 0;
 let running = false;
 const progressListeners = new Set<() => void>();
 let pendingCount = 0;
@@ -125,6 +129,35 @@ function setPending(n: number) {
 
 const isDone = (fen: string) => topCache.has(positionKey(fen));
 
+export function useIdleProgress(): number {
+  return useSyncExternalStore(
+    (l) => {
+      idleListeners.add(l);
+      return () => idleListeners.delete(l);
+    },
+    () => idlePending,
+  );
+}
+function setIdlePending(n: number) {
+  if (n === idlePending) return;
+  idlePending = n;
+  idleListeners.forEach((l) => l());
+}
+
+/** Replace the idle queue: analysed only when the viewed game is done and the tab is visible. */
+export function requestIdleEvals(fens: string[]) {
+  const seen = new Set<string>();
+  idleQueue = fens.filter((f) => {
+    const k = positionKey(f);
+    if (seen.has(k) || isDone(f)) return false;
+    seen.add(k);
+    return true;
+  });
+  setIdlePending(idleQueue.length);
+  void pump();
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) void pump(); });
+
 /** Replace the background queue with these positions (only the missing ones are analysed). */
 export function requestBackgroundEvals(fens: string[]) {
   queue = fens.filter((f) => !isDone(f));
@@ -138,9 +171,11 @@ async function pump() {
   try {
     bg ??= new Engine(16);
     await bg.ready;
-    while (queue.length) {
-      const fen = queue.shift()!;
-      setPending(queue.length + 1);
+    while (queue.length || (idleQueue.length && !document.hidden)) {
+      const fromIdle = !queue.length;
+      const fen = fromIdle ? idleQueue.shift()! : queue.shift()!;
+      if (fromIdle) setIdlePending(idleQueue.length + 1);
+      else setPending(queue.length + 1);
       if (isDone(fen)) continue;
       const r = await bg.analyse(fen, { depth: ENGINE.backgroundDepth, multiPv: 2 });
       const l = r.lines[0];
@@ -154,5 +189,6 @@ async function pump() {
   } finally {
     running = false;
     setPending(queue.length);
+    setIdlePending(idleQueue.length);
   }
 }

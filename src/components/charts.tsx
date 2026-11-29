@@ -14,7 +14,7 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-function Tooltip({ x, y, children }: { x: number; y: number; children: ReactNode }) {
+export function Tooltip({ x, y, children }: { x: number; y: number; children: ReactNode }) {
   return <div className="tooltip" style={{ left: x, top: y }}>{children}</div>;
 }
 

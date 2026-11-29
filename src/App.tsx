@@ -36,6 +36,8 @@ import { GlancePanel } from './components/GlancePanel';
 import { IconFirst, IconFlip, IconLast, IconNext, IconPrev } from './components/icons';
 import { MatchPanel } from './components/MatchPanel';
 import { MiniEval } from './components/charts';
+import { ExcitementMeter } from './components/ExcitementMeter';
+import { useMatchExcitement } from './hooks/useExcitement';
 
 type Theme = 'dark' | 'light';
 function initialTheme(): Theme {
@@ -176,6 +178,8 @@ export default function App() {
     if (now != null && !terminal) samples.push({ mover: turn, score: now });
     return computePressure(samples);
   }, [decisions, ply, liveSharp.sharp, turn, terminal]);
+  const excitement = useMatchExcitement(bc.games, roundId, ply, atLatest, engineOn);
+  const nameOfKey = useCallback((key?: string) => players.find((p) => p.key === key)?.short, [players]);
   const top = engine?.lines[0];
   const curEval: Eval | undefined = top && top.depth >= 10 ? { cp: top.cp, mate: top.mate } : explore ? getEval(fen) : evals[ply];
 
@@ -505,6 +509,7 @@ export default function App() {
               />
             )}
             <div className="moves-foot">
+              <ExcitementMeter data={excitement} nameOf={nameOfKey} onSelect={selectRound} />
               <div className="mini-label"><span>Winning chances</span><span className="mono">{formatEval(curEval)}</span></div>
               <MiniEval plies={plies} evals={evals} current={ply} onSelect={goto} />
               <div className="draw-line">

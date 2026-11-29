@@ -569,3 +569,13 @@ table.games td.open { white-space: normal; min-width: 200px; color: var(--muted)
 
 .mast-result { font-weight: 500; color: var(--text); background: var(--panel-3); border-radius: 999px; padding: 1px 9px; font-size: 12.5px; }
 .mast-result .mono { font-size: 12px; }
+
+/* ---------------------------------------------------------------- excitement (moves column) */
+.excite { margin-bottom: 10px; }
+.ex-verdict { color: var(--muted); white-space: nowrap; margin-left: 8px; }
+.ex-verdict b { color: var(--text); font-weight: 500; }
+.ex-verdict.hot b { color: var(--sharp); }
+.ex-n { fill: var(--faint); font: 9.5px var(--mono); }
+.ex-n.cur { fill: var(--text); }
+.ex-cap { font-size: 11px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 780px) { .excite { margin-bottom: 6px; } }
