@@ -59,7 +59,7 @@ export function Masthead(p: Props) {
   return (
     <header className="mast">
       <div className="mast-left">
-        <div className="mast-event">{p.eventName}{p.location ? ` · ${p.location}` : ''}</div>
+        <div className="mast-event">{p.eventName}{p.location ? ` · ${p.location}` : ''} <span className="unofficial" title="Fan project, not affiliated with FIDE or Lichess">unofficial</span></div>
         <div className="mast-game">
           {g ? <>Game {g.index}{ended ? <span className="mast-result"><span className="mono">{RESULT_TEXT[ended.result]}</span> {ended.short}</span> : null}{opening ? <span className="muted" style={{ fontWeight: 400 }}>{opening}</span> : null}</> : null}
           {winner ? <span className="badge">{winner.short} wins the match</span>

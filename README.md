@@ -82,4 +82,40 @@ opened with `?tour=<broadcastId>`.
 ## Notes
 - Accuracy and the ?!/?/?? thresholds follow Lichess' win-probability approach (5 / 10 / 15 % win-chance loss).
 - The match forecast is a simple statistical model, not a prediction market.
-- Lichess rate-limits its API. The app polls the live round every 3.5 s and backs off on HTTP 429.
+- Live moves arrive over Lichess' streaming endpoint (one connection per browser, shared between tabs); clocks are
+  re-synced once a minute. On HTTP 429 the app backs off for a minute.
+
+## Deploying (Docker)
+
+The image builds the site and serves it with an unprivileged nginx (non-root, port 8080, read-only filesystem),
+with gzip, long caching for hashed assets, and security headers including a Content-Security-Policy that only
+allows Lichess (data, photos) and Google Fonts.
+
+```bash
+docker compose up -d --build      # serves on 127.0.0.1:8080
+```
+
+`compose.yaml` binds to localhost so a TLS reverse proxy can sit in front of it. With Caddy, for example:
+
+```
+chess.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+To expose the container directly instead, change the port mapping to `"80:8080"`. To update after a `git pull`,
+run `docker compose up -d --build` again.
+
+## License and credits
+
+This project is licensed under the **GNU General Public License v3.0 or later** (see `LICENSE`). If you serve it
+publicly, the source must stay available to its users; the footer links to this repository.
+
+- Stockfish 19 (stockfish.js build), GPL-3.0: https://stockfishchess.org, https://github.com/nmrugg/stockfish.js
+- chessground (board), GPL-3.0-or-later, by Lichess: https://github.com/lichess-org/chessground
+- cburnett piece set by Colin M.L. Burnett (via chessground)
+- chess.js, BSD-2-Clause; React, MIT
+- Fonts: Geist, Geist Mono, Instrument Serif (SIL Open Font License), served by Google Fonts
+- Live data: the public Lichess broadcast, masters database and tablebase APIs; player photos by Dominik Töpfer / Lichess
+
+Unofficial fan project, not affiliated with or endorsed by FIDE or Lichess.

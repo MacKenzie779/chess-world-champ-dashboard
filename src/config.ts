@@ -42,3 +42,6 @@ export const ENGINE = {
 
 /** Fixed identity colours per player slot (entity → colour, never by rank or piece colour). */
 export const PLAYER_SLOT_VARS = ['--p1', '--p2'] as const;
+
+/** Where the source code lives (GPL-3.0: the source must be available to everyone the app is served to). */
+export const SOURCE_URL = 'https://github.com/MacKenzie779/chess-world-champ-dashboard';

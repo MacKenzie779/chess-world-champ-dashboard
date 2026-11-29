@@ -17,7 +17,7 @@ import { fetchTablebase, type TablebaseResponse } from './lib/lichess';
 import { matchScore, type MatchPlayer } from './lib/match';
 import { positionKey, sideToMove, type Eval } from './lib/pgn';
 import { analysePosition, capturedPieces } from './lib/position';
-import { MATCH } from './config';
+import { MATCH, SOURCE_URL } from './config';
 import { Board, playMove } from './components/Board';
 import { ExploreBar, type Exploration, type LineMove } from './components/ExploreBar';
 import { EvalBar } from './components/EvalBar';
@@ -565,11 +565,20 @@ export default function App() {
         </div>
         <MatchPanel players={players} games={bc.games} score={score} selected={roundId} onSelect={selectRound} liveProbs={liveProbs} />
 
-        <div className="footer">
-          <span>Data from the Lichess broadcast, masters explorer and tablebase. Stockfish 19 runs in your browser.</span>
-          <span><span className="kbd">←</span> <span className="kbd">→</span> moves · <span className="kbd">F</span> flip · <span className="kbd">L</span> engine</span>
-          {bc.tour?.tour.info?.regulations && <a href={bc.tour.tour.info.regulations} target="_blank" rel="noreferrer">Regulations</a>}
-        </div>
+        <footer className="footer">
+          <p className="disclaimer">
+            Unofficial fan project, not affiliated with or endorsed by FIDE or Lichess. Live games come from the public{' '}
+            <a href={bc.tour?.tour.url ?? 'https://lichess.org/broadcast'} target="_blank" rel="noreferrer">Lichess broadcast</a> of the event;
+            openings from the Lichess masters database, endgames from the Lichess tablebase.
+            {bc.tour?.photos && Object.keys(bc.tour.photos).length > 0 ? ' Player photos: Dominik Töpfer / Lichess.' : ''}
+          </p>
+          <div className="footer-links">
+            <span>Engine: <a href="https://stockfishchess.org" target="_blank" rel="noreferrer">Stockfish 19</a> (GPL-3.0), running in your browser</span>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">Source code (GPL-3.0)</a>
+            {bc.tour?.tour.info?.regulations && <a href={bc.tour.tour.info.regulations} target="_blank" rel="noreferrer">Regulations</a>}
+            <span><span className="kbd">←</span> <span className="kbd">→</span> moves · <span className="kbd">F</span> flip · <span className="kbd">L</span> engine</span>
+          </div>
+        </footer>
       </div>
     </>
   );

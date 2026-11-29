@@ -1,0 +1,17 @@
+services:
+  wcc-dashboard:
+    build: .
+    image: wcc-live-dashboard:latest
+    container_name: wcc-dashboard
+    restart: unless-stopped
+    # Bound to localhost: put a TLS reverse proxy (Caddy, nginx, Traefik) in front of it.
+    # To expose it directly instead, use "80:8080".
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
