@@ -10,7 +10,8 @@ interface Props {
   names: { w: string; b: string };
   clocks: { w?: number; b?: number };
   drawPct?: number;
-  repetition: number;
+  /** active drawish signals (lib/draw) */
+  drawSignals: string[];
 }
 
 const vs = (w?: number, b?: number) => (
@@ -18,11 +19,11 @@ const vs = (w?: number, b?: number) => (
 );
 
 /** Compact facts about the position on the board – the things you'd otherwise scroll down for. */
-export function GlancePanel({ game, ply, insights: pi, names, clocks, drawPct, repetition }: Props) {
+export function GlancePanel({ game, ply, insights: pi, names, clocks, drawPct, drawSignals }: Props) {
   const book = useBookDepth(game);
   const novelty = book.depth != null && !book.capped && book.depth < game.plies.length ? game.plies[book.depth] : undefined;
   const clockDiff = clocks.w != null && clocks.b != null ? clocks.w - clocks.b : undefined;
-  const drawish = [pi.oppositeBishops, pi.symmetricPawns, pi.pawnsOnOneWing, pi.w.counts.q + pi.b.counts.q === 0, pi.pieceCount <= 12, repetition >= 2].filter(Boolean).length;
+  const drawish = drawSignals.length;
   const passed = (s: PositionInsights['w']) => s.pawns.passed.length;
 
   const rows: [string, React.ReactNode, string?][] = [
@@ -36,7 +37,7 @@ export function GlancePanel({ game, ply, insights: pi, names, clocks, drawPct, r
     ['King pressure', vs(pi.w.king.zoneAttacks, pi.b.king.zoneAttacks), 'Enemy attacks on the squares around each king (White / Black)'],
     ['Pawn islands', vs(pi.w.pawns.islands, pi.b.pawns.islands), 'Fewer is healthier (White / Black)'],
     ['Passed pawns', vs(passed(pi.w), passed(pi.b)), 'White / Black'],
-    ['Draw signals', <><span className={drawish >= 3 ? 'hot mono' : 'mono'}>{drawish}</span>{drawPct != null ? <span className="muted"> · engine {drawPct}%</span> : null}</>, 'Opposite bishops, symmetry, one-wing pawns, queens off, few pieces, repetition'],
+    ['Draw signals', <><span className={drawish >= 3 ? 'hot mono' : 'mono'}>{drawish}</span>{drawPct != null ? <span className="muted"> · engine {drawPct}%</span> : null}</>, drawish ? `Active: ${drawSignals.join(', ')} (details in Draw outlook below)` : 'None of: opposite bishops, symmetry, one-wing pawns, queens off, few pieces, balanced eval, repetition, 50-move counter'],
     ['Imbalance', pi.imbalances[0] ?? 'none'],
   ];
 

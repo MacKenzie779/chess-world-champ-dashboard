@@ -3,6 +3,7 @@ import type { TablebaseResponse } from '../lib/lichess';
 import type { Eval } from '../lib/pgn';
 import type { PositionInsights } from '../lib/position';
 import { evalToCp } from '../lib/analysis';
+import { drawSignals } from '../lib/draw';
 
 interface Props {
   insights: PositionInsights;
@@ -45,16 +46,7 @@ export function DrawWatch({ insights: pi, repetition, engineTop, ev, tablebase, 
   const drawPct = engineTop?.wdl ? engineTop.wdl[1] / 10 : undefined;
   const cp = evalToCp(ev);
   const queensOff = pi.w.counts.q + pi.b.counts.q === 0;
-  const factors = [
-    pi.oppositeBishops,
-    pi.symmetricPawns,
-    pi.pawnsOnOneWing,
-    queensOff,
-    pi.pieceCount <= 12,
-    cp != null && Math.abs(cp) < 50,
-    repetition.count >= 2,
-    pi.halfmoveClock >= 40,
-  ].filter(Boolean).length;
+  const factors = drawSignals(pi, repetition.count, ev).length;
 
   return (
     <div className="card">

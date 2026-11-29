@@ -31,6 +31,7 @@ import { GameStory } from './components/GameStory';
 import { Masthead } from './components/Masthead';
 import { GameOverCard } from './components/GameOverCard';
 import { gameEnd, RESULT_TEXT } from './lib/termination';
+import { drawSignals } from './lib/draw';
 import { GlancePanel } from './components/GlancePanel';
 import { IconFirst, IconFlip, IconLast, IconNext, IconPrev } from './components/icons';
 import { MatchPanel } from './components/MatchPanel';
@@ -478,7 +479,7 @@ export default function App() {
               names={names}
               clocks={{ w: clockFor('w').clock, b: clockFor('b').clock }}
               drawPct={drawPct}
-              repetition={repetition.count}
+              drawSignals={drawSignals(insights, repetition.count, curEval)}
             />
           </div>
 
