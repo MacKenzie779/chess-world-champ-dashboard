@@ -141,6 +141,7 @@ a:hover { text-decoration-color: currentColor; }
 }
 .icon-btn:hover { background: var(--panel-2); color: var(--text); }
 .icon-btn:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.viewers { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-right: 4px; cursor: default; }
 .stream { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; animation: pulse 1.8s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(235, 98, 99, 0.55); } 70% { box-shadow: 0 0 0 6px rgba(235, 98, 99, 0); } 100% { box-shadow: 0 0 0 0 rgba(235, 98, 99, 0); } }

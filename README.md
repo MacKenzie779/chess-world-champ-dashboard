@@ -101,6 +101,13 @@ allows Lichess (data, photos) and Google Fonts.
 docker compose up -d --build      # serves on 127.0.0.1:8080
 ```
 
+The compose file also starts `presence`, a dependency-free Node service (`server/presence.mjs`) behind the same
+nginx at `/api/presence`, for the live viewer count in the header (eye icon). One tab per browser sends a random id,
+made in memory for that page load, every 25 s; an id counts until it is 75 s old or the page closes. No cookies,
+nothing written to disk; the address is held in memory only to cap ids per address (20), and nginx rate-limits the
+endpoint. Without the service (plain static hosting) the count is simply not shown. Locally: `npm run presence`
+next to `npm run dev`.
+
 `compose.yaml` binds to localhost so a TLS reverse proxy can sit in front of it. With Caddy, for example:
 
 ```

@@ -15,3 +15,27 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    depends_on:
+      - presence
+
+  # live viewer counter, reached only through the nginx above (no published port)
+  presence:
+    image: node:22-alpine
+    container_name: wcc-presence
+    restart: unless-stopped
+    user: node
+    command: ["node", "/app/presence.mjs"]
+    volumes:
+      - ./server/presence.mjs:/app/presence.mjs:ro
+    environment:
+      - PORT=8081
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8081/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

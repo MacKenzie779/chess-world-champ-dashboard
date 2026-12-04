@@ -2,8 +2,9 @@ import { MATCH } from '../config';
 import { fmtDuration } from '../lib/analysis';
 import type { MatchGame, MatchPlayer, MatchScore } from '../lib/match';
 import { pointsFor } from '../lib/match';
-import { IconExternal, IconMoon, IconMute, IconSound, IconSun } from './icons';
+import { IconExternal, IconEye, IconMoon, IconMute, IconSound, IconSun } from './icons';
 import { gameEnd, RESULT_TEXT } from '../lib/termination';
+import { useViewers } from '../lib/presence';
 
 const fmtScore = (n: number) => (n % 1 ? `${Math.floor(n) || ''}½` : String(n));
 
@@ -44,6 +45,7 @@ export function Masthead(p: Props) {
   const opening = g?.game?.headers.Opening && g.game.headers.Opening !== '?' ? g.game.headers.Opening.split(':')[0] : undefined;
   const winner = p.players.find((x) => x.key === p.score.winner);
   const ended = gameEnd(g?.game);
+  const viewers = useViewers();
 
   const side = (pl: MatchPlayer | undefined, right: boolean) =>
     pl && (
@@ -114,6 +116,11 @@ export function Masthead(p: Props) {
           })}
         </div>
         <span className="mast-sep" />
+        {viewers != null && (
+          <span className="viewers" title={`${viewers} ${viewers === 1 ? 'browser has' : 'browsers have'} this dashboard open right now`} aria-label={`${viewers} watching`}>
+            <IconEye /><span className="mono">{viewers.toLocaleString()}</span>
+          </span>
+        )}
         {p.streaming && (
           <span className="stream" title="Moves are pushed by Lichess the moment they are played">
             <span className="dot-live" />
